@@ -1,0 +1,143 @@
+PROJECT TITLE:
+Email Reply Generator (V1.0)
+
+OBJECTIVE:
+Generate a minimal Streamlit web application that uses Ollama (local LLM)
+to generate a professional email reply based on:
+1) An incoming email
+2) A desired goal for the reply
+
+This version is LOCAL ONLY and must use Ollama HTTP API.
+
+------------------------------------------------------------
+DOCUMENTATION SOURCES
+
+The agent MUST use:
+
+- docs/streamlit_documentation.md
+- docs/ollama_documentation.md
+
+These contain the relevant API usage details.
+Do not assume undocumented behavior.
+
+------------------------------------------------------------
+ARCHITECTURE REQUIREMENTS
+
+The project must contain the following files:
+
+- app.py
+- llm.py
+- requirements.txt
+- README.md
+- .gitignore
+
+Do NOT generate extra unnecessary files.
+
+------------------------------------------------------------
+FUNCTIONAL REQUIREMENTS
+
+1) The Streamlit UI must contain:
+
+- Text area: "Email you received"
+- Text area: "What do you want to achieve?"
+- Text input: "Your name (optional)"
+- Sidebar settings:
+    - Ollama URL (default: http://127.0.0.1:11434)
+    - Model name (default: gemma3:4b)
+    - Temperature slider
+    - Max tokens slider
+- Generate button
+- Output area showing generated reply
+- Download button (.txt)
+
+2) When the button is pressed:
+
+- Validate that required fields are filled
+- Build a structured prompt
+- Send POST request to Ollama:
+  endpoint: /api/generate
+  stream: false
+- Extract "response" field
+- Display only the final email text
+- No markdown formatting in the model output
+
+------------------------------------------------------------
+PROMPT RULES
+
+The model must be instructed to:
+
+- Return ONLY the final email text
+- Not include explanations
+- Not invent facts
+- Ask clarifying questions if critical info is missing
+- End with:
+  Best regards,
+  <name if provided>
+
+------------------------------------------------------------
+OLLAMA INTEGRATION
+
+Use HTTP POST:
+Content-Type: application/json
+
+Payload structure:
+
+{
+  "model": "<model>",
+  "prompt": "<prompt>",
+  "stream": false,
+  "options": {
+    "temperature": <float>,
+    "num_predict": <int>
+  }
+}
+
+------------------------------------------------------------
+CODE REQUIREMENTS
+
+- Use only standard Python libraries for HTTP (urllib)
+- No external request libraries
+- No async required
+- Clear separation:
+    - app.py handles UI
+    - llm.py handles API logic
+- Raise meaningful exceptions
+- No hardcoded secrets
+
+------------------------------------------------------------
+ERROR HANDLING
+
+If Ollama is unreachable:
+- Show clear error message in Streamlit
+
+If response is empty:
+- Raise RuntimeError
+
+------------------------------------------------------------
+NON-GOALS (DO NOT IMPLEMENT)
+
+- No OpenAI
+- No DeepSeek
+- No RAG
+- No tone templates
+- No JSON structured output
+- No Docker
+- No authentication
+
+------------------------------------------------------------
+DEPLOYMENT NOTE
+
+This app is LOCAL ONLY.
+It will NOT work on Streamlit Community Cloud
+because Ollama runs locally.
+
+------------------------------------------------------------
+SUCCESS CRITERIA
+
+The application works locally with:
+
+ollama serve
+ollama pull gemma3:4b
+streamlit run app.py
+
+And successfully generates email replies.
